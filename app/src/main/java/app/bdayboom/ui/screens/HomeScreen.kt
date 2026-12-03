@@ -181,7 +181,7 @@ fun HomeScreen() {
                     }
                 }
             }
-            items(todays, key = { "today-" + it.person.id }) { u ->
+            items(todays, key = { "today-${it.person.id}-${it.eventLabel ?: "primary"}" }) { u ->
                 Spacer(Modifier.height(Space.s4))
                 val turning = when {
                     u.turning != null && u.person.type == EntryType.Birthday -> "Turning ${u.turning}"
