@@ -24,8 +24,8 @@ android {
         applicationId = "app.bdayboom"
         minSdk = 26
         targetSdk = 35
-        versionCode = 10
-        versionName = "0.1.8"
+        versionCode = 11
+        versionName = "0.1.9"
         buildConfigField("String", "UPDATE_REPO", "\"" + (localProps.getProperty("UPDATE_REPO") ?: "").trim() + "\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
