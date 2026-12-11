@@ -61,13 +61,13 @@ fun rowModel(u: Upcoming, groups: List<Group>): PersonRowModel {
     val ms = milestone(u)
     val meta = listOfNotNull(date, ms).joinToString(" · ")
     val spoken = buildString {
-        append(p.name).append(", ").append(group)
+        append(u.name).append(", ").append(group)
         if (ms != null) append(", ").append(ms.lowercase())
         append(" on ").append(u.next.dayOfMonth).append(' ').append(monthName(u.next.monthValue))
         append(", ").append(whenText(u.daysLeft))
     }
     val kind = if (u.eventLabel != null) EntryKind.Anniversary else p.type.kind()
-    return PersonRowModel(p.id, p.name, meta, group, date, spoken, kind, u.daysLeft, p.photoPath)
+    return PersonRowModel(p.id, u.name, meta, group, date, spoken, kind, u.daysLeft, p.photoPath)
 }
 
 /** Ready-made wishes in the BdayBoom voice. "{name}" becomes the person's name. The first of each is the default. */

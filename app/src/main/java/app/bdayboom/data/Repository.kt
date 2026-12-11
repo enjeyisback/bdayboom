@@ -63,9 +63,32 @@ class Repository(private val db: AppDatabase, private val onChange: () -> Unit) 
                     id = id,
                 )
             }
+            linkPartner(id, p, existing?.partner_id, now)
         }
         onChange()
         id
+    }
+
+    /**
+     * Partners share one second date: both rows point at each other and hold the same date, so either card can edit it.
+     * Picking someone else unlinks the old partner (they keep their copy); removing the date removes it from both.
+     */
+    private fun linkPartner(id: String, p: Person, oldPartner: String?, now: Long) {
+        val q = db.entryQueries
+        val partner = p.partnerId?.takeIf { it != id && p.secondMonth != null && p.secondDay != null }
+            ?.let { q.selectById(it).executeAsOneOrNull() }
+        fun unlink(otherId: String, from: String, dropDate: Boolean) {
+            val o = q.selectById(otherId).executeAsOneOrNull() ?: return
+            if (o.partner_id != from) return
+            if (dropDate) q.setPartner(null, null, null, null, null, now, o.id)
+            else q.setPartner(null, o.second_label, o.second_month, o.second_day, o.second_year, now, o.id)
+        }
+        if (oldPartner != null && oldPartner != partner?.id) unlink(oldPartner, id, dropDate = p.secondMonth == null)
+        q.setPartner(partner?.id, p.secondLabel, p.secondMonth?.toLong(), p.secondDay?.toLong(), p.secondYear?.toLong(), now, id)
+        if (partner != null) {
+            partner.partner_id?.takeIf { it != id }?.let { unlink(it, partner.id, dropDate = false) }
+            q.setPartner(id, p.secondLabel, p.secondMonth?.toLong(), p.secondDay?.toLong(), p.secondYear?.toLong(), now, partner.id)
+        }
     }
 
     suspend fun softDelete(id: String) = withContext(io) {
@@ -195,4 +218,5 @@ private fun Person.toEntry(createdAt: Long, updatedAt: Long) = Entry(
     created_at = createdAt,
     updated_at = updatedAt,
     deleted_at = null,
+    partner_id = null, // set by linkPartner, which also checks the partner exists
 )

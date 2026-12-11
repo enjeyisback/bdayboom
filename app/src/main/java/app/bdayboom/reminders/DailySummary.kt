@@ -69,7 +69,7 @@ object DailySummary {
 
     /** "Asha and Rohan", "Asha, Rohan, Meera and 2 more". */
     private fun names(list: List<Upcoming>): String {
-        val n = list.map { it.person.name.trim() }.distinct()
+        val n = list.map { it.name.trim() }.distinct()
         return when {
             n.size == 1 -> n[0]
             n.size <= 3 -> n.dropLast(1).joinToString(", ") + " and " + n.last()
@@ -79,13 +79,13 @@ object DailySummary {
 
     /** "Meera Thu · Kabir Sat · +3 more". */
     private fun dayList(list: List<Upcoming>): String {
-        val shown = list.take(3).joinToString(" · ") { "${it.person.name.trim()} ${it.next.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())}" }
+        val shown = list.take(3).joinToString(" · ") { "${it.name.trim()} ${it.next.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())}" }
         return shown + if (list.size > 3) " · +${list.size - 3} more" else ""
     }
 
     private fun nextUp(events: List<Upcoming>): String {
         val u = events.first { it.daysLeft > 0 }
-        return "Next up: ${u.person.name.trim()} on ${u.next.dayOfMonth} ${u.next.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())}"
+        return "Next up: ${u.name.trim()} on ${u.next.dayOfMonth} ${u.next.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())}"
     }
 
     /** "November: 8 birthdays", or null if the month is empty. */

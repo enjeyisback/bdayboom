@@ -60,7 +60,7 @@ class Notifier(private val context: Context) {
     fun showAlarm(dues: List<Due>): Boolean {
         if (dues.isEmpty()) return false
         val items = dues.distinctBy { it.person.id to it.label }
-            .map { AlarmItem(it.person.id, it.person.name.trim().substringBefore(' '), title(it.person, it), it.person.photoPath) }
+            .map { AlarmItem(it.person.id, firstNames(if (it.label != null) it.person.coupleName ?: it.person.name else it.person.name), title(it.person, it), it.person.photoPath) }
         return ring(items)
     }
 
@@ -214,6 +214,9 @@ class Notifier(private val context: Context) {
         false // permission revoked between the check and the call
     }
 
+    /** "Neeraj Sharma" -> "Neeraj"; "Neeraj Sharma & Sakshi Rao" -> "Neeraj & Sakshi". */
+    private fun firstNames(name: String) = name.split(" & ").joinToString(" & ") { it.trim().substringBefore(' ') }
+
     private fun title(p: Person, due: Due): String {
         val yr = due.year ?: p.year
         val n = Dates.turning(yr, due.occurrence)
@@ -226,7 +229,8 @@ class Notifier(private val context: Context) {
             else -> "in ${due.daysBefore} days"
         }
         if (due.label != null) {
-            return if (n != null) "${p.name}: $n years ${due.label.lowercase()} $whenText" else "${p.name}'s ${due.label.lowercase()} is $whenText"
+            val name = p.coupleName ?: p.name
+            return if (n != null) "$name: $n years ${due.label.lowercase()} $whenText" else "$name's ${due.label.lowercase()} is $whenText"
         }
         return when (p.type) {
             EntryType.Birthday -> if (n != null) "${p.name} turns $n $whenText" else "${p.name}'s birthday is $whenText"

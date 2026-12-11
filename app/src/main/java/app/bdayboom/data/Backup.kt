@@ -137,6 +137,7 @@ class Backup(
                         created_at = e.optLong("created_at", now),
                         updated_at = now,
                         deleted_at = null,
+                        partner_id = e.optStringOrNull("partner_id"),
                     ),
                 )
                 added++
@@ -202,6 +203,7 @@ class Backup(
                             .put("month", e.month).put("day", e.day).putOpt("year", e.year)
                             .putOpt("second_label", e.second_label).putOpt("second_month", e.second_month)
                             .putOpt("second_day", e.second_day).putOpt("second_year", e.second_year)
+                            .putOpt("partner_id", e.partner_id)
                             .putOpt("group_id", e.group_id).put("notes", e.notes)
                             .put("reminders_enabled", e.reminders_enabled == 1L)
                             .put("source", e.source).putOpt("contact_lookup_key", e.contact_lookup_key)

@@ -59,6 +59,14 @@ class DebugReceiver : BroadcastReceiver() {
                     intent.getIntExtra("year", 0).takeIf { it > 0 }, null, "", true,
                 ),
             )
+            // Links two people by name with a shared second date, through the same save path as the Edit screen.
+            "couple" -> {
+                val all = g.repo.peopleNow()
+                val a = all.first { it.name == intent.getStringExtra("a") }
+                val b = all.first { it.name == intent.getStringExtra("b") }
+                g.repo.save(a.copy(secondLabel = "Anniversary", secondMonth = intent.getIntExtra("month", 1), secondDay = intent.getIntExtra("day", 1), secondYear = intent.getIntExtra("year", 0).takeIf { it > 0 }, partnerId = b.id))
+                Log.i(TAG, "couple ${a.id} <-> ${b.id}")
+            }
             // Same code path as S17, minus the system file picker (which needs taps).
             "backup" -> java.io.File(context.filesDir, "test-backup.zip").outputStream().use { g.backup.write(it, "debug") }
             "restore" -> {
@@ -87,7 +95,7 @@ class DebugReceiver : BroadcastReceiver() {
                 Log.i(TAG, "importcontacts found=${found.size} new-or-changed=${pick.size} imported=${g.repo.importContacts(pick)}")
             }
             "deleteprefix" -> {
-                val prefix = intent.getStringExtra("prefix")?.takeIf { it.length >= 3 } ?: return
+                val prefix = intent.getStringExtra("prefix")?.takeIf { it.length >= 2 } ?: return
                 g.repo.peopleNow().filter { it.name.startsWith(prefix) }.forEach { g.repo.softDelete(it.id); Log.i(TAG, "deleted ${it.name}") }
             }
             "testalarm" -> g.scheduler.scheduleTest(intent.getIntExtra("s", 20).toLong())
@@ -97,7 +105,7 @@ class DebugReceiver : BroadcastReceiver() {
             )
             // The morning summary as it would read today (the Monday-only rule can make it empty: then a sample).
             "summary" -> g.notifier.showSummary(
-                app.bdayboom.reminders.DailySummary.build(g.repo.peopleNow(), LocalDate.now(), g.settings.now().feb29)
+                app.bdayboom.reminders.DailySummary.build(app.bdayboom.data.Couples.merge(g.repo.peopleNow()), LocalDate.now(), g.settings.now().feb29)
                     ?: app.bdayboom.reminders.Summary("(debug) nothing to say today", "A quiet day that isn't Monday: no summary is sent."),
             )
             "status" -> Unit

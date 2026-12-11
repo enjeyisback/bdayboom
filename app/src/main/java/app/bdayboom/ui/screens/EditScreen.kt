@@ -108,6 +108,8 @@ fun EditScreen(id: String?, presetMonth: Int?, presetDay: Int?) {
     var secondWithYear by rememberSaveable { mutableStateOf(false) }
     var secondYear by rememberSaveable { mutableStateOf(thisYear - 5) }
     var secondDateError by remember { mutableStateOf<String?>(null) }
+    var partnerId by rememberSaveable { mutableStateOf<String?>(null) }
+    val everyone by g.repo.people.collectAsState(initial = emptyList())
     var saving by remember { mutableStateOf(false) }
     var newGroupOpen by remember { mutableStateOf(false) }
 
@@ -123,6 +125,7 @@ fun EditScreen(id: String?, presetMonth: Int?, presetDay: Int?) {
                 secondDay = p.secondDay ?: 1
                 secondWithYear = p.secondYear != null
                 secondYear = p.secondYear ?: (thisYear - 5)
+                partnerId = p.partnerId
                 groupId = p.groupId; notes = p.notes; reminders = p.remindersEnabled; photo = p.photoPath
             }
             loaded = true
@@ -169,6 +172,7 @@ fun EditScreen(id: String?, presetMonth: Int?, presetDay: Int?) {
             secondMonth = if (hasSecondDate) secondMonth else null,
             secondDay = if (hasSecondDate) secondDay else null,
             secondYear = if (hasSecondDate && secondWithYear) secondYear else null,
+            partnerId = if (hasSecondDate) partnerId else null,
             groupId = groupId, notes = notes.trim(), remindersEnabled = reminders, photoPath = photo,
         )
         val confirmation = if (original == null) "${toSave.name} is in. We'll remind you on the day." else "Saved"
@@ -295,6 +299,23 @@ fun EditScreen(id: String?, presetMonth: Int?, presetDay: Int?) {
                             "I know the year", "Shows how many years celebrated",
                             secondWithYear, { secondWithYear = !secondWithYear; secondDateError = null }, useSwitch = true,
                         )
+                        val partners = everyone.filter { it.id != id && it.type == EntryType.Birthday }.sortedBy { it.name.lowercase() }
+                        if (partners.isNotEmpty()) {
+                            val chosen = partners.firstOrNull { it.id == partnerId }
+                            Picker(
+                                "Shared with (e.g. their partner)", chosen?.name ?: "Nobody",
+                                listOf<Pair<String?, String>>(null to "Nobody") + partners.map { it.id to it.name },
+                                { partnerId = it },
+                                Modifier.fillMaxWidth(),
+                            )
+                            if (chosen != null) {
+                                val couple = listOf(name.trim().ifBlank { "This person" }, chosen.name.trim()).sortedBy { it.lowercase() }.joinToString(" & ")
+                                Text(
+                                    "${chosen.name}'s card gets the same date. It shows and reminds once, as \"$couple\".",
+                                    style = t.xs, color = c.textMuted, modifier = Modifier.padding(start = Space.s1),
+                                )
+                            }
+                        }
                     }
                 }
 

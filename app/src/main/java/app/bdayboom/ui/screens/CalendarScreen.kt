@@ -22,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import app.bdayboom.data.AppSettings
+import app.bdayboom.data.Couples
 import app.bdayboom.data.Dates
 import app.bdayboom.data.Upcoming
 import app.bdayboom.graph
@@ -63,7 +64,7 @@ fun CalendarScreen() {
     val selected = LocalDate.parse(selectedText)
 
     // Each person's occurrence inside the shown month (Feb 29 follows the user's rule).
-    val inMonth = people.flatMap { p ->
+    val inMonth = Couples.merge(people).flatMap { p ->
         val occ1 = Dates.occurrenceIn(month.year, p.month, p.day, settings.feb29)
         val l1 = if (YearMonth.from(occ1) == month) listOf(Triple(p, occ1, null as String?)) else emptyList()
         val l2 = if (p.secondMonth != null && p.secondDay != null) {

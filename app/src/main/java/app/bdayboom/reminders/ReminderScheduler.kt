@@ -35,7 +35,7 @@ class ReminderScheduler(
     fun reschedule(now: LocalDateTime = LocalDateTime.now()): LocalDateTime? {
         val s = settings.now()
         val time = LocalTime.of(s.reminderHour, s.reminderMinute)
-        val people = repo().peopleNow()
+        val people = app.bdayboom.data.Couples.merge(repo().peopleNow()) // a couple's anniversary reminds once
         val offsets = repo().offsetsNow()
 
         for (due in ReminderEngine.dueNow(people, offsets, time, s.feb29, now)) {

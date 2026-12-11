@@ -20,6 +20,7 @@ CREATE TABLE entry (
   created_at           INTEGER NOT NULL,
   updated_at           INTEGER NOT NULL,
   deleted_at           INTEGER,
+  partner_id           TEXT,
   CHECK (month NOT IN (4, 6, 9, 11) OR day <= 30),
   CHECK (month != 2 OR day <= 29),
   CHECK ((second_month IS NULL) = (second_day IS NULL))
@@ -68,6 +69,13 @@ SELECT id FROM entry WHERE id = ?;
 
 photoPaths:
 SELECT photo_path FROM entry WHERE photo_path IS NOT NULL;
+
+-- Partners share one second date (e.g. their anniversary); both rows hold the link and the same date.
+setPartner:
+UPDATE entry SET
+  partner_id = :partner_id, second_label = :second_label, second_month = :second_month,
+  second_day = :second_day, second_year = :second_year, updated_at = :updated_at
+WHERE id = :id;
 
 clearGroup:
 UPDATE entry SET group_id = NULL WHERE group_id = ?;

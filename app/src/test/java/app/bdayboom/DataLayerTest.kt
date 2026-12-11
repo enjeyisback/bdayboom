@@ -103,6 +103,66 @@ class DataLayerTest {
         assertTrue(repo.markFiredNow(id, "2026-10-30", 1))
     }
 
+    // Partners: one shared anniversary, kept on both cards, shown and reminded once
+    @Test fun partnersShareOneSecondDateAndShowOnce() = runBlocking {
+        val neeraj = repo.save(person("Neeraj", 3, 4, 1992))
+        val sakshi = repo.save(person("Sakshi", 9, 12, 1994))
+        val n = repo.peopleNow().first { it.id == neeraj }
+        repo.save(n.copy(secondLabel = "Anniversary", secondMonth = 2, secondDay = 14, secondYear = 2020, partnerId = sakshi))
+
+        val s = repo.peopleNow().first { it.id == sakshi }
+        assertEquals(neeraj, s.partnerId)
+        assertEquals(Triple(2, 14, 2020), Triple(s.secondMonth, s.secondDay, s.secondYear))
+
+        val merged = app.bdayboom.data.Couples.merge(repo.peopleNow())
+        val withDate = merged.filter { it.secondMonth != null }
+        assertEquals(1, withDate.size)
+        assertEquals("Neeraj & Sakshi", withDate.single().coupleName)
+        val onTheDay = app.bdayboom.reminders.ReminderEngine.onTheDay(
+            merged, java.time.LocalTime.of(9, 0), Feb29Rule.Feb28, java.time.LocalDateTime.of(2027, 2, 14, 10, 0),
+        )
+        assertEquals(1, onTheDay.size)
+
+        // Editing from Sakshi's card moves the date on both
+        repo.save(s.copy(secondDay = 15))
+        assertEquals(15, repo.peopleNow().first { it.id == neeraj }.secondDay)
+
+        // The link survives a backup
+        val bytes = backupBytes()
+        repo.deleteAllNow()
+        backup.restore(ByteArrayInputStream(bytes), replace = true)
+        assertEquals(sakshi, repo.peopleNow().first { it.id == neeraj }.partnerId)
+    }
+
+    @Test fun removingTheSharedDateRemovesItFromBothAndSwitchingKeepsTheOldCopy() = runBlocking {
+        val a = repo.save(person("A", 1, 1))
+        val b = repo.save(person("B", 2, 2))
+        val c = repo.save(person("C", 3, 3))
+        fun get(id: String) = repo.peopleNow().first { it.id == id }
+        repo.save(get(a).copy(secondLabel = "Anniversary", secondMonth = 6, secondDay = 6, partnerId = b))
+
+        // Switching A's partner to C: B is unlinked but keeps its date
+        repo.save(get(a).copy(partnerId = c))
+        assertNull(get(b).partnerId)
+        assertEquals(6, get(b).secondMonth)
+        assertEquals(a, get(c).partnerId)
+
+        // Removing the date on C removes it from A too
+        repo.save(get(c).copy(secondLabel = null, secondMonth = null, secondDay = null, secondYear = null, partnerId = null))
+        assertNull(get(a).secondMonth)
+        assertNull(get(a).partnerId)
+    }
+
+    @Test fun oldDatabaseGainsThePartnerColumn() {
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, Properties())
+        AppDatabase.Schema.create(driver)
+        driver.execute(null, "ALTER TABLE entry DROP COLUMN partner_id", 0) // as v0.1.8 left it
+        AppDatabase.Schema.migrate(driver, 1, AppDatabase.Schema.version)
+        val r = Repository(AppDatabase(driver)) {}
+        runBlocking { r.save(person("Old", 4, 4)) }
+        assertNull(r.peopleNow().single().partnerId)
+    }
+
     private fun backupBytes(): ByteArray = ByteArrayOutputStream().also { backup.write(it, "test") }.toByteArray()
 
     // F08-H1

@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import app.bdayboom.data.AppSettings
+import app.bdayboom.data.Couples
 import app.bdayboom.data.Dates
 import app.bdayboom.data.EntryType
 import app.bdayboom.data.Upcoming
@@ -105,7 +106,7 @@ fun HomeScreen() {
             return@Column
         }
 
-        val upcoming = all.flatMap { p ->
+        val upcoming = Couples.merge(all).flatMap { p ->
             val primary = Upcoming.of(p, today, settings.feb29)
             if (p.secondMonth != null && p.secondDay != null) {
                 listOf(
@@ -190,7 +191,7 @@ fun HomeScreen() {
                     else -> "Today"
                 }
                 SpotlightCard(
-                    u.person.name, turning,
+                    u.name, turning,
                     when {
                         settings.wishedOn(u.person.id, today) -> "Wish sent. Nice one."
                         u.person.type == EntryType.Birthday -> "It's their day! A quick wish goes a long way."

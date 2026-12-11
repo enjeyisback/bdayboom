@@ -71,6 +71,9 @@ import app.bdayboom.ui.theme.Radius
 import app.bdayboom.ui.theme.Space
 import app.bdayboom.ui.weekday
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.flowOf
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.outlined.People
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -95,6 +98,9 @@ fun DetailScreen(id: String) {
     var confirmDelete by remember { mutableStateOf(false) }
 
     val person = (state as? Load.Ready)?.value
+    val partnerId = person?.partnerId
+    val partnerFlow = remember(partnerId) { partnerId?.let { g.repo.person(it) } ?: flowOf(null) }
+    val partner = partnerFlow.collectAsState(initial = null).value?.takeIf { it.partnerId == person?.id }
     Column(Modifier.fillMaxSize()) {
         ScreenTop(
             "Details",
@@ -214,6 +220,16 @@ fun DetailScreen(id: String) {
                         else -> "IN ${secUpcoming.daysLeft} DAYS"
                     }
                     Text(secCountdown, style = t.sm.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = c.accent)
+                    if (partner != null) {
+                        Row(
+                            Modifier.fillMaxWidth().clip(CircleShape).clickable { chrome.nav.navigate(Routes.person(partner.id)) }.padding(vertical = Space.s1),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(Icons.Outlined.People, null, Modifier.size(18.dp), tint = c.accent)
+                            Spacer(Modifier.width(Space.s2))
+                            Text("Shared with ${partner.name}", style = t.base, color = c.accent)
+                        }
+                    }
                 }
             }
 
