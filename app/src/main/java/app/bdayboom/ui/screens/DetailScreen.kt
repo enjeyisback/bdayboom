@@ -53,6 +53,8 @@ import app.bdayboom.data.Upcoming
 import app.bdayboom.graph
 import app.bdayboom.ui.LocalChrome
 import app.bdayboom.ui.Routes
+import app.bdayboom.ui.components.CelebrationBackdrop
+import app.bdayboom.ui.components.kindIcon
 import app.bdayboom.ui.components.AppButton
 import app.bdayboom.ui.components.Avatar
 import app.bdayboom.ui.components.ButtonKind
@@ -129,16 +131,17 @@ fun DetailScreen(id: String) {
 
         ScrollScreen {
             // Hero
-            Column(
+            CelebrationBackdrop(
+                p.type.kind(),
                 Modifier
                     .padding(horizontal = Space.s4, vertical = Space.s2)
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(Radius.xl))
-                    .background(c.heroStart)
-                    .padding(Space.s6),
+                    .clip(RoundedCornerShape(Radius.xl)),
+            ) { Column(
+                Modifier.fillMaxWidth().padding(Space.s6),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Avatar(initials(p.name), p.type.kind(), size = 96.dp, ring = if (AppTheme.isDark) c.accent else c.onHero, badge = if (u.turning != null) Icons.Outlined.Cake else null, photo = p.photoPath)
+                Avatar(initials(p.name), p.type.kind(), size = 96.dp, ring = if (AppTheme.isDark) c.accent else c.onHero, badge = if (u.turning != null) kindIcon(p.type.kind()) else null, photo = p.photoPath)
                 Spacer(Modifier.height(Space.s3))
                 Text(p.name, style = t.xl, color = c.onHero, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
                 Spacer(Modifier.height(Space.s2))
@@ -162,7 +165,7 @@ fun DetailScreen(id: String) {
                     Spacer(Modifier.width(Space.s2))
                     Text("(${weekday(u.next)})", style = t.sm, color = c.textMuted)
                 }
-            }
+            } }
 
             Row(Modifier.padding(horizontal = Space.s4, vertical = Space.s3), horizontalArrangement = Arrangement.spacedBy(Space.s2)) {
                 AppButton("Send wish", { chrome.nav.navigate(Routes.wishes(p.id)) }, Modifier.weight(1f), icon = Icons.Outlined.Mail)
@@ -172,7 +175,7 @@ fun DetailScreen(id: String) {
             // Facts
             SectionHeader(
                 when (p.type) { EntryType.Birthday -> "Birthday"; EntryType.Anniversary -> "Anniversary"; EntryType.Event -> "Event" },
-                icon = Icons.Outlined.Cake,
+                icon = kindIcon(p.type.kind()),
             )
             Column(Modifier.padding(horizontal = Space.s4).fillMaxWidth().appCard().padding(Space.s4), verticalArrangement = Arrangement.spacedBy(Space.s2)) {
                 if (p.year != null) {

@@ -92,7 +92,14 @@ object Routes {
 
 /** Shared app chrome that screens reach for. */
 /** [scope] outlives any single screen: use it for messages shown after leaving one (e.g. "removed · Undo"). */
-class Chrome(val nav: NavHostController, val snackbar: SnackbarHostState, val drawer: DrawerState, val scope: kotlinx.coroutines.CoroutineScope)
+class Chrome(
+    val nav: NavHostController,
+    val snackbar: SnackbarHostState,
+    val drawer: DrawerState,
+    val scope: kotlinx.coroutines.CoroutineScope,
+    /** Emits a tab's route when its bottom-nav item is tapped while it's already open (e.g. Home scrolls to top). */
+    val reselect: kotlinx.coroutines.flow.MutableSharedFlow<String> = kotlinx.coroutines.flow.MutableSharedFlow(extraBufferCapacity = 1),
+)
 
 val LocalChrome = staticCompositionLocalOf<Chrome> { error("no chrome") }
 
@@ -102,6 +109,7 @@ fun AppRoot(openEntry: String?, openRoute: String?, onOpened: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     val drawer = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    val reselect = remember { kotlinx.coroutines.flow.MutableSharedFlow<String>(extraBufferCapacity = 1) }
     val c = AppTheme.colors
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
@@ -120,7 +128,7 @@ fun AppRoot(openEntry: String?, openRoute: String?, onOpened: () -> Unit) {
         nav.navigate(r) { launchSingleTop = true }
     }
 
-    CompositionLocalProvider(LocalChrome provides Chrome(nav, snackbar, drawer, scope)) {
+    CompositionLocalProvider(LocalChrome provides Chrome(nav, snackbar, drawer, scope, reselect)) {
         ModalNavigationDrawer(
             drawerState = drawer,
             gesturesEnabled = route in Routes.tabs,
@@ -196,6 +204,7 @@ fun AppRoot(openEntry: String?, openRoute: String?, onOpened: () -> Unit) {
                         BottomNav(
                             selected = Routes.tabs.indexOf(route),
                             onSelect = { i ->
+                                if (Routes.tabs[i] == route) { reselect.tryEmit(route); return@BottomNav }
                                 nav.navigate(Routes.tabs[i]) {
                                     popUpTo(Routes.HOME) { saveState = true }
                                     launchSingleTop = true

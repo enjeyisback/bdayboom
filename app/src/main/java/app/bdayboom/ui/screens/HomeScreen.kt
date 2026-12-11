@@ -49,6 +49,9 @@ import app.bdayboom.ui.components.BannerKind
 import app.bdayboom.ui.components.ButtonKind
 import app.bdayboom.ui.components.ChipRow
 import app.bdayboom.ui.components.EmptyState
+import app.bdayboom.ui.components.EntryKind
+import app.bdayboom.ui.kind
+import androidx.compose.foundation.lazy.rememberLazyListState
 import app.bdayboom.ui.components.PersonRow
 import app.bdayboom.ui.components.SearchField
 import app.bdayboom.ui.components.SectionHeader
@@ -68,6 +71,11 @@ fun HomeScreen() {
     val context = LocalContext.current
     val g = context.graph
     val chrome = LocalChrome.current
+    // Tapping the Home tab while already on Home jumps back to the top.
+    val listState = rememberLazyListState()
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        chrome.reselect.collect { if (it == Routes.HOME) listState.animateScrollToItem(0) }
+    }
     val scope = rememberCoroutineScope()
     val people by g.repo.people.collectAsState(initial = null)
     val groups by g.repo.groups.collectAsState(initial = emptyList())
@@ -133,7 +141,7 @@ fun HomeScreen() {
         val later = if (byName) emptyMap() else shown.filter { it.daysLeft > weekEnd }.groupBy { YearMonth.from(it.next) }
         val alphabetical = if (byName) shown.filter { !it.isToday }.sortedBy { it.person.name.lowercase() } else emptyList()
 
-        LazyColumn(Modifier.fillMaxSize()) {
+        LazyColumn(Modifier.fillMaxSize(), state = listState) {
             item {
                 Spacer(Modifier.height(Space.s2))
                 SearchField(query, { query = it }, "Search by name", {
@@ -203,6 +211,7 @@ fun HomeScreen() {
                     secondaryIcon = Icons.AutoMirrored.Outlined.OpenInNew,
                     photo = u.person.photoPath,
                     wished = settings.wishedOn(u.person.id, today),
+                    kind = if (u.eventLabel != null) EntryKind.Anniversary else u.person.type.kind(),
                 )
             }
             if (week.isNotEmpty()) {

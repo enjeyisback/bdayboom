@@ -54,9 +54,9 @@ class DebugReceiver : BroadcastReceiver() {
             "theme" -> g.settings.setTheme(ThemeMode.valueOf(intent.getStringExtra("mode") ?: "System"))
             "add" -> g.repo.save(
                 Person(
-                    "", EntryType.Birthday, intent.getStringExtra("name") ?: "Test",
+                    "", EntryType.of(intent.getStringExtra("type") ?: "birthday"), intent.getStringExtra("name") ?: "Test",
                     intent.getIntExtra("month", 1), intent.getIntExtra("day", 1),
-                    intent.getIntExtra("year", 0).takeIf { it > 0 }, null, "", true,
+                    intent.getIntExtra("year", 0).takeIf { it > 0 }, null, "", !intent.getBooleanExtra("quiet", false),
                 ),
             )
             // Links two people by name with a shared second date, through the same save path as the Edit screen.

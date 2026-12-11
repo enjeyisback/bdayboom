@@ -42,6 +42,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Contacts
 import androidx.compose.material.icons.outlined.Cake
+import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Event
@@ -481,26 +482,29 @@ fun SpotlightCard(
     secondaryIcon: ImageVector = Icons.Outlined.Cake,
     photo: String? = null,
     wished: Boolean = false,
+    kind: EntryKind = EntryKind.Birthday,
 ) {
     val c = AppTheme.colors
     val t = AppTheme.type
     val dark = AppTheme.isDark
     val shape = RoundedCornerShape(Radius.xl)
-    Column(
+    val glow = if (dark) c.accent else heroFill(kind)
+    CelebrationBackdrop(
+        kind,
         modifier
             .padding(horizontal = Space.s4)
             .fillMaxWidth()
-            .shadow(14.dp, shape, ambientColor = if (dark) c.accent else c.heroStart, spotColor = if (dark) c.accent else c.heroStart)
+            .shadow(14.dp, shape, ambientColor = glow, spotColor = glow)
             .clip(shape)
-            .background(c.heroStart)
-            .then(if (dark) Modifier.border(1.dp, c.accent.copy(alpha = 0.5f), shape) else Modifier)
-            .semantics(mergeDescendants = true) {}
-            .padding(Space.s5),
-    ) {
-        Tag("Today's spotlight", TagTone.OnHero, caps = true)
+            .then(if (dark) Modifier.border(1.dp, c.accent.copy(alpha = 0.5f), shape) else Modifier),
+    ) { Column(Modifier.semantics(mergeDescendants = true) {}.padding(Space.s5)) {
+        Tag(
+            when (kind) { EntryKind.Birthday -> "Birthday today"; EntryKind.Anniversary -> "Anniversary today"; EntryKind.Event -> "Happening today" },
+            TagTone.OnHero, caps = true,
+        )
         Spacer(Modifier.height(Space.s4))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Avatar(initialsOf(name), size = 64.dp, ring = if (dark) c.accent else c.onHero, badge = Icons.Outlined.Cake, photo = photo)
+            Avatar(initialsOf(name), size = 64.dp, ring = if (dark) c.accent else c.onHero, badge = kindIcon(kind), photo = photo)
             Spacer(Modifier.width(Space.s4))
             Column {
                 Text(name, style = t.xl, color = c.onHero, maxLines = 2)
@@ -517,7 +521,14 @@ fun SpotlightCard(
             else AppButton("Send wish", onWish, Modifier.weight(1f), ButtonKind.OnHero, Icons.Outlined.Mail)
             AppButton(secondaryLabel, onGift, Modifier.weight(1f), ButtonKind.OnHeroGhost, secondaryIcon)
         }
-    }
+    } }
+}
+
+/** The small badge icon for what's being celebrated. */
+fun kindIcon(kind: EntryKind): ImageVector = when (kind) {
+    EntryKind.Birthday -> Icons.Outlined.Cake
+    EntryKind.Anniversary -> Icons.Outlined.FavoriteBorder
+    EntryKind.Event -> Icons.Outlined.Celebration
 }
 
 // ---------------------------------------------------------------- banners
