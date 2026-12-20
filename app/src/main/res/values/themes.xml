@@ -1,5 +1,5 @@
 <resources>
     <style name="Theme.App" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">#FFF8F4</item>
+        <item name="android:windowBackground">#FBF8FF</item>
     </style>
 </resources>

@@ -54,6 +54,7 @@ import app.bdayboom.graph
 import app.bdayboom.ui.LocalChrome
 import app.bdayboom.ui.Routes
 import app.bdayboom.ui.components.CelebrationBackdrop
+import app.bdayboom.ui.components.CelebrationArt
 import app.bdayboom.ui.components.kindIcon
 import app.bdayboom.ui.components.AppButton
 import app.bdayboom.ui.components.Avatar
@@ -141,7 +142,12 @@ fun DetailScreen(id: String) {
                 Modifier.fillMaxWidth().padding(Space.s6),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Avatar(initials(p.name), p.type.kind(), size = 96.dp, ring = if (AppTheme.isDark) c.accent else c.onHero, badge = if (u.turning != null) kindIcon(p.type.kind()) else null, photo = p.photoPath)
+                // Their picture next to the illustration for the day, like the front of a card.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Avatar(initials(p.name), p.type.kind(), size = 96.dp, ring = if (AppTheme.isDark) c.accent else c.onHero, badge = if (u.turning != null) kindIcon(p.type.kind()) else null, photo = p.photoPath)
+                    Spacer(Modifier.width(Space.s3))
+                    CelebrationArt(p.type.kind(), 132.dp)
+                }
                 Spacer(Modifier.height(Space.s3))
                 Text(p.name, style = t.xl, color = c.onHero, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
                 Spacer(Modifier.height(Space.s2))

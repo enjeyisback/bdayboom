@@ -1,5 +1,6 @@
 package app.bdayboom.ui.screens
 
+import app.bdayboom.data.EntryType
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Column
@@ -75,7 +76,12 @@ fun CalendarScreen() {
     }
     val dots = inMonth.groupBy({ it.second.dayOfMonth }) { (p, occ, label) ->
         val yr = if (label != null) p.secondYear else p.year
-        if (Dates.turning(yr, occ) in milestones) DotKind.Milestone else DotKind.Upcoming
+        when {
+            Dates.turning(yr, occ) in milestones -> DotKind.Milestone
+            label != null || p.type == EntryType.Anniversary -> DotKind.Anniversary
+            p.type == EntryType.Event -> DotKind.Event
+            else -> DotKind.Birthday
+        }
     }
     val onDay = inMonth.filter { it.second == selected }.map { (p, occ, label) ->
         Upcoming.of(

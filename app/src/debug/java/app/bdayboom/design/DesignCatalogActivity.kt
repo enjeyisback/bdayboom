@@ -194,7 +194,7 @@ private fun Catalog(dark: Boolean, toggleDark: () -> Unit, bigText: Boolean, tog
                         MonthHeader(month, 4, { month = month.minusMonths(1) }, { month = month.plusMonths(1) })
                         MonthGrid(
                             month,
-                            mapOf(3 to listOf(DotKind.Upcoming), 11 to listOf(DotKind.Milestone), 16 to listOf(DotKind.Planned), 24 to listOf(DotKind.Upcoming, DotKind.Planned)),
+                            mapOf(3 to listOf(DotKind.Birthday), 11 to listOf(DotKind.Milestone), 16 to listOf(DotKind.Anniversary), 24 to listOf(DotKind.Birthday, DotKind.Event)),
                             selectedDay, LocalDate.now(), { selectedDay = it },
                         )
                     }

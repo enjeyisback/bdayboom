@@ -1,5 +1,6 @@
 package app.bdayboom.ui.components
 
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import android.graphics.BitmapFactory
@@ -168,7 +169,8 @@ fun AppButton(
         ButtonKind.Text -> Color.Transparent to c.textMuted
         ButtonKind.Danger -> c.danger to c.onDanger
         ButtonKind.Cta -> c.ctaStart to c.onCta
-        ButtonKind.OnHero -> if (dark) c.accent to c.onAccent else Color.White to c.accent
+        // Hero cards are the same colours in both themes, so their main button is too: white with violet text.
+        ButtonKind.OnHero -> Color.White to c.heroAnniversary
         ButtonKind.OnHeroGhost -> {
             border = BorderStroke(1.dp, c.onHero.copy(alpha = 0.25f)); c.onHero.copy(alpha = 0.14f) to c.onHero
         }
@@ -498,11 +500,19 @@ fun SpotlightCard(
             .clip(shape)
             .then(if (dark) Modifier.border(1.dp, c.accent.copy(alpha = 0.5f), shape) else Modifier),
     ) { Column(Modifier.semantics(mergeDescendants = true) {}.padding(Space.s5)) {
-        Tag(
-            when (kind) { EntryKind.Birthday -> "Birthday today"; EntryKind.Anniversary -> "Anniversary today"; EntryKind.Event -> "Happening today" },
-            TagTone.OnHero, caps = true,
-        )
-        Spacer(Modifier.height(Space.s4))
+        // Greeting-card header: the tag and message on the left, the illustration on the right.
+        Row(verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f).padding(end = Space.s2)) {
+                Tag(
+                    when (kind) { EntryKind.Birthday -> "Birthday today"; EntryKind.Anniversary -> "Anniversary today"; EntryKind.Event -> "Happening today" },
+                    TagTone.OnHero, caps = true,
+                )
+                Spacer(Modifier.height(Space.s3))
+                Text(message, style = t.sm, color = c.onHero.copy(alpha = 0.92f))
+            }
+            CelebrationArt(kind, 120.dp, Modifier.offset(x = Space.s2, y = -Space.s2))
+        }
+        Spacer(Modifier.height(Space.s2))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Avatar(initialsOf(name), size = 64.dp, ring = if (dark) c.accent else c.onHero, badge = kindIcon(kind), photo = photo)
             Spacer(Modifier.width(Space.s4))
@@ -512,9 +522,7 @@ fun SpotlightCard(
                 Tag(turning, TagTone.Celebrate, solid = true)
             }
         }
-        Spacer(Modifier.height(Space.s3))
-        Text(message, style = t.sm, color = c.onHero.copy(alpha = 0.9f))
-        Spacer(Modifier.height(Space.s4))
+        Spacer(Modifier.height(Space.s5))
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s3)) {
             // After sending it reads "Sent"; tapping again still opens the wish screen.
             if (wished) AppButton("Sent", onWish, Modifier.weight(1f), ButtonKind.OnHeroGhost, Icons.Outlined.Check)
@@ -883,15 +891,18 @@ fun MonthHeader(month: YearMonth, celebrating: Int, onPrev: () -> Unit, onNext: 
     }
 }
 
-enum class DotKind { Upcoming, Milestone, Planned }
+/** Calendar dot: what the day is (birthday pink, anniversary violet, event teal), or amber for a milestone age or year. */
+enum class DotKind(val label: String) { Birthday("Birthday"), Anniversary("Anniversary"), Event("Event"), Milestone("Milestone") }
 
 @Composable
 private fun dotColor(k: DotKind) = when (k) {
-    DotKind.Upcoming -> AppTheme.colors.accent
+    DotKind.Birthday -> AppTheme.colors.dotBirthday
+    DotKind.Anniversary -> AppTheme.colors.dotAnniversary
+    DotKind.Event -> AppTheme.colors.dotEvent
     DotKind.Milestone -> AppTheme.colors.celebrate
-    DotKind.Planned -> AppTheme.colors.highlight
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun MonthGrid(
     month: YearMonth,
@@ -965,9 +976,9 @@ fun MonthGrid(
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(top = Space.s3), horizontalArrangement = Arrangement.Center) {
-            listOf(DotKind.Upcoming to "Upcoming", DotKind.Milestone to "Milestone", DotKind.Planned to "Party planned").forEach { (k, l) ->
-                Row(Modifier.padding(horizontal = Space.s2), verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(Modifier.fillMaxWidth().padding(top = Space.s3), horizontalArrangement = Arrangement.Center) {
+            DotKind.entries.map { it to it.label }.forEach { (k, l) ->
+                Row(Modifier.padding(horizontal = Space.s2, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(8.dp).clip(CircleShape).background(dotColor(k)))
                     Spacer(Modifier.width(Space.s1))
                     Text(l, style = t.label, color = c.textMuted)

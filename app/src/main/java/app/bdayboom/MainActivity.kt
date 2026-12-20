@@ -57,6 +57,7 @@ class MainActivity : ComponentActivity() {
                 Box {
                     AppRoot(openEntry, openRoute) { openEntry = null; openRoute = null }
                     if (splash) SplashOverlay { splash = false }
+                    androidx.compose.runtime.SideEffect { app.bdayboom.ui.SplashState.showing = splash }
                 }
             }
         }
