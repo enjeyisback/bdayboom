@@ -204,8 +204,15 @@ fun AppRoot(openEntry: String?, openRoute: String?, onOpened: () -> Unit) {
                         BottomNav(
                             selected = Routes.tabs.indexOf(route),
                             onSelect = { i ->
-                                if (Routes.tabs[i] == route) { reselect.tryEmit(route); return@BottomNav }
-                                nav.navigate(Routes.tabs[i]) {
+                                val target = Routes.tabs[i]
+                                if (target == route) { reselect.tryEmit(route); return@BottomNav }
+                                if (target == Routes.HOME) {
+                                    // Home is the bottom of the stack: go back down to it. Navigating to it with
+                                    // restoreState could restore the tab just left (seen: Home tap stayed on Calendar).
+                                    if (!nav.popBackStack(Routes.HOME, inclusive = false, saveState = true)) nav.navigate(Routes.HOME)
+                                    return@BottomNav
+                                }
+                                nav.navigate(target) {
                                     popUpTo(Routes.HOME) { saveState = true }
                                     launchSingleTop = true
                                     restoreState = true
